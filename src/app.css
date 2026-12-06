@@ -415,7 +415,7 @@ a:hover > .external-arrow {
   pointer-events: none;
 }
 
-/* Harbor: every agent and every tool meet at one server. */
+/* Harbor: agents use the software you have and run the software you're missing. */
 
 .visual--harbor {
   display: grid;
@@ -451,6 +451,33 @@ a:hover > .external-arrow {
   height: clamp(18px, 2.2vw, 32px);
   background: color-mix(in srgb, var(--inverse) 28%, transparent);
   transition: background 240ms ease;
+}
+
+.hub__group {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: clamp(8px, 0.9vw, 12px);
+}
+
+.hub__items {
+  display: flex;
+  gap: clamp(6px, 0.8vw, 10px);
+}
+
+.hub__row:has(.hub__group) {
+  gap: clamp(12px, 1.6vw, 22px);
+}
+
+/* Software you're missing is drawn dashed: Harbor is where it runs. */
+.hub__group--missing .hub__items span {
+  border-style: dashed;
+}
+
+.hub__caption {
+  margin: 0;
+  color: color-mix(in srgb, var(--inverse) 55%, transparent);
+  text-align: center;
 }
 
 .hub__row:first-child span::after { top: 100%; }

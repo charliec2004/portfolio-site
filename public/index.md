@@ -12,7 +12,9 @@ Product engineer based in the Bay Area. Building useful software.
 
 ### Harbor
 
-Where your company’s AI agents build and run internal apps.
+Software for your AI agents.
+
+A way to use the software you already have, and a place to run the software you’re missing.
 
 - URL: https://tryharbor.dev
 - Technologies: TypeScript, Node.js, MCP

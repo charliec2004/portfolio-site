@@ -1,6 +1,7 @@
 const TERMS = ['Fall 2025', 'Spring 2026', 'Fall 2026', 'Spring 2027'];
 const AGENTS = ['Claude', 'ChatGPT', 'Cursor', 'Codex'];
-const RESOURCES = ['Tools', 'Skills', 'Apps', 'Files', 'Browsers', 'Computers'];
+const EXISTING_SOFTWARE = ['CRM', 'Email', 'Docs'];
+const MISSING_SOFTWARE = ['Tracker', 'Dashboard', 'Workflow'];
 const FILLED_CELLS = new Set([3, 6, 8, 13, 16, 17, 22, 26, 31]);
 
 /**
@@ -17,10 +18,21 @@ export default function ProjectVisual({ kind }) {
           </div>
           <div className="hub__core">
             <span>Harbor</span>
-            <span>One MCP server</span>
+            <span>Use it or run it</span>
           </div>
           <div className="hub__row">
-            {RESOURCES.map((resource) => <span key={resource}>{resource}</span>)}
+            <div className="hub__group">
+              <div className="hub__items">
+                {EXISTING_SOFTWARE.map((app) => <span key={app}>{app}</span>)}
+              </div>
+              <p className="hub__caption">Software you have</p>
+            </div>
+            <div className="hub__group hub__group--missing">
+              <div className="hub__items">
+                {MISSING_SOFTWARE.map((app) => <span key={app}>{app}</span>)}
+              </div>
+              <p className="hub__caption">Software you’re missing</p>
+            </div>
           </div>
         </div>
       </div>
