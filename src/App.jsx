@@ -120,7 +120,6 @@ function App() {
           <PointWaveField theme={theme} />
           <h1 id="hero-title">
             Charles Conner
-            <span>Product engineer.</span>
           </h1>
           <div className="hero__bottom">
             <p>
