@@ -78,10 +78,14 @@ void main() {
   );
   // The field has no edge: an elliptical, slowly breathing boundary shrinks
   // the dots to nothing, so the pattern dissolves into the page like halftone.
-  vec2 fromCenter = vec2((uv.x - 0.5) * 2.0, (uv.y - 0.5) * 2.0);
-  float edgeNoise = valueNoise(vec2(uv.x * 6.0 + u_time * 0.05, uv.y * 2.5));
-  float reach = length(fromCenter * vec2(1.0, 1.08)) + (edgeNoise - 0.5) * 0.32;
-  float presence = 1.0 - smoothstep(0.38, 0.98, reach);
+  // The sides fade only across their outer stretch so most of the width
+  // stays full; noise keeps the boundary from reading as a straight line.
+  float edgeNoise = valueNoise(vec2(uv.x * 6.0 + u_time * 0.05, uv.y * 2.5)) - 0.5;
+  float sideDistance = abs(uv.x - 0.5) * 2.0 + edgeNoise * 0.12;
+  float verticalDistance = abs(uv.y - 0.5) * 2.0 + edgeNoise * 0.2;
+  float presence =
+    (1.0 - smoothstep(0.62, 1.0, sideDistance)) *
+    (1.0 - smoothstep(0.5, 1.02, verticalDistance));
 
   float radius = (mix(0.055, 0.092, depth) + sizePulse * 0.008) * mix(0.15, 1.0, presence);
   float dots = softDot(cell, radius);
@@ -89,9 +93,9 @@ void main() {
   // Wave crests catch a little more light than troughs, which keeps the
   // motion legible on dim screens without raising the whole field.
   float crest = 0.5 + 0.5 * sin(broadPhase);
-  float light = mix(0.55, 1.0, crest * crest) * mix(0.7, 1.0, depth);
+  float light = mix(0.62, 1.0, crest * crest) * mix(0.78, 1.0, depth);
   float mouseGlow = mouseFalloff * 0.35;
-  float alpha = dots * presence * (light + mouseGlow) * 0.36;
+  float alpha = dots * presence * (light + mouseGlow) * 0.52;
 
   // Render an opaque surface that matches the page. This avoids the
   // browser-specific translucent WebGL compositing paths entirely.
