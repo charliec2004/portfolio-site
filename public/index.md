@@ -8,25 +8,27 @@ content_signal: ai-train=no, search=yes, ai-input=yes
 
 Product engineer based in the Bay Area. Building useful software.
 
-## Things I’ve Built
+## Work
 
 ### Harbor
 
-Where your company’s AI agents build and run internal apps.
+One secure home for everything your agents use and build.
+
+Let any agent safely use the tools you already have, and build the ones you don’t.
 
 - URL: https://tryharbor.dev
 - Technologies: TypeScript, Node.js, MCP
 
-### August
+### August (retired)
 
-A personal assistant you can text.
+Text it the work. Get back the result.
 
-Hand off the follow-ups, deadlines, and loose ends on your mind.
+August takes the follow-ups, deadlines, and loose ends off your plate.
 
 - URL: https://tryaugust.app
 - Technologies: TypeScript, Next.js, Convex, Cloudflare Workers
 
-### Quorum
+### Quorum (retired)
 
 A clearer path through your degree.
 
@@ -51,9 +53,9 @@ Predicting tennis outcomes from player stats and surface-specific Elo ratings.
 - URL: https://github.com/charliec2004/ML-Tennis-Match-Predictor
 - Technologies: Python, scikit-learn, Pandas
 
-## About
+## Me
 
-I’m currently studying computer science at Chapman University.
+I’m currently building [Harbor](https://tryharbor.dev).
 
 ## Contact
 

@@ -100,7 +100,7 @@ function App() {
 
         <nav className={menuOpen ? 'site-nav is-open' : 'site-nav'} aria-label="Primary">
           <a href="#work" onClick={closeMenu}>Work</a>
-          <a href="#about" onClick={closeMenu}>About</a>
+          <a href="#about" onClick={closeMenu}>Me</a>
           <a href="#contact" onClick={closeMenu}>Contact</a>
         </nav>
 
@@ -111,7 +111,6 @@ function App() {
           aria-label="Toggle color theme"
         >
           <span className="theme-toggle__icon" aria-hidden="true" />
-          <span>Theme</span>
         </button>
       </header>
 
@@ -120,7 +119,6 @@ function App() {
           <PointWaveField theme={theme} />
           <h1 id="hero-title">
             Charles Conner
-            <span>Product engineer.</span>
           </h1>
           <div className="hero__bottom">
             <p>
@@ -131,16 +129,17 @@ function App() {
 
         <section className="work section-shell" id="work" aria-labelledby="work-title">
           <div className="section-heading">
-            <h2 className="section-title" id="work-title">Things I’ve Built</h2>
+            <h2 className="section-title" id="work-title">Work</h2>
           </div>
           <div className="project-list">
             {PROJECTS.filter((project) => project.featured).map((project) => (
-              <article className="project" key={project.name}>
+              <article className={project.status ? 'project project--retired' : 'project'} key={project.name}>
                 <div className="project__copy">
                   <h3>
                     <a href={project.url} target="_blank" rel="noreferrer">
                       {project.name}
                     </a>
+                    {project.status && <span className="project__status">{project.status}</span>}
                   </h3>
                   <p>
                     <span className="project__outcome">{project.outcome}</span>{' '}
@@ -167,7 +166,7 @@ function App() {
         </section>
 
         <section className="about section-shell" id="about" aria-labelledby="about-title">
-          <h2 className="section-title" id="about-title">About</h2>
+          <h2 className="section-title" id="about-title">Me</h2>
 
           <div className="about__grid">
             <img
@@ -181,7 +180,8 @@ function App() {
             />
             <div className="about__body">
               <p className="about__lead">
-                I’m currently studying computer science at Chapman University.
+                I’m currently building{' '}
+                <a href="https://tryharbor.dev" target="_blank" rel="noreferrer">Harbor</a>.
               </p>
               <ContributionIsland />
             </div>
@@ -189,7 +189,7 @@ function App() {
         </section>
 
         <section className="contact section-shell" id="contact" aria-labelledby="contact-title">
-          <h2 id="contact-title">Let’s talk.</h2>
+          <h2 id="contact-title">Contact</h2>
           <div className="email-row">
             <a href={`mailto:${EMAIL}`}>{EMAIL}<span aria-hidden="true"> ↗</span></a>
             <button className="email-button" type="button" onClick={copyEmail} aria-live="polite" aria-atomic="true">

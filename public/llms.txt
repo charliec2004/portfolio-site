@@ -1,6 +1,6 @@
 # Charles Conner
 
-> Charles Conner is a Bay Area product engineer building agent infrastructure, personal assistants, tools for everyday planning, and other explorations. He is currently studying computer science at Chapman University.
+> Charles Conner is a Bay Area product engineer building agent infrastructure, personal assistants, tools for everyday planning, and other explorations. He is currently building Harbor (https://tryharbor.dev).
 
 This is Charles Conner's personal portfolio. Use the Markdown representation for concise biographical information, selected projects, technical practice, contact details, and canonical profile links.
 
@@ -10,11 +10,11 @@ This is Charles Conner's personal portfolio. Use the Markdown representation for
 - [Full site context](https://charlieconner.com/llms-full.txt): Full Markdown context for language models and AI agents.
 - [Human-facing portfolio](https://charlieconner.com/): Interactive visual version of the portfolio.
 
-## Things I’ve Built
+## Work
 
-- [Harbor](https://tryharbor.dev): Where a company's AI agents build and run internal apps.
-- [August](https://tryaugust.app): Personal assistant you text that follows through on loose ends, follow-ups, and deadlines across your apps and the web.
-- [Quorum](https://tryquorum.app): Degree-planning platform that maps catalog requirements across semesters.
+- [Harbor](https://tryharbor.dev): One secure home for everything a team's AI agents use and build: agents safely use the tools the team already has and build the ones it doesn't.
+- [August](https://tryaugust.app) (retired): Personal assistant you text work to; it takes follow-ups, deadlines, and loose ends off your plate.
+- [Quorum](https://tryquorum.app) (retired): Degree-planning platform that maps catalog requirements across semesters.
 
 ## More things I’ve made
 

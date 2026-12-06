@@ -14,5 +14,9 @@ import tailwindcss from '@tailwindcss/vite';
 // domain after it is configured, so root `base` is correct for production.
 export default defineConfig({
   base: '/',
+  // Lets date-relative copy hydrate from the same date it was prerendered with.
+  define: {
+    'import.meta.env.VITE_BUILD_DATE': JSON.stringify(new Date().toISOString()),
+  },
   plugins: [react(), tailwindcss()],
 });

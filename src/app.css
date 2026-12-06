@@ -248,20 +248,13 @@ p {
   margin-bottom: 30px;
   overflow: hidden;
   pointer-events: none;
-  opacity: 0.72;
   contain: strict;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 68%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 68%, transparent 100%);
 }
 
 .point-wave-field canvas {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-[data-theme="dark"] .point-wave-field {
-  opacity: 0.58;
 }
 
 .hero h1 {
@@ -271,15 +264,6 @@ p {
   font-weight: 500;
   line-height: 0.88;
   letter-spacing: -0.075em;
-}
-
-.hero h1 span {
-  display: block;
-  padding-left: 10.5vw;
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.065em;
 }
 
 .hero__bottom {
@@ -356,6 +340,37 @@ p {
   letter-spacing: -0.018em;
 }
 
+/* The status box sits on the name's cap-height center, not the line box. */
+.project--retired h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.project__status {
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+  transform: translateY(0.08em);
+}
+
+/* Retired projects stay visible but step back until someone looks closer. */
+.project--retired .visual {
+  opacity: 0.55;
+  filter: grayscale(1);
+  transition: opacity 240ms ease;
+}
+
+.project--retired .project__visual-link:hover .visual,
+.project--retired .project__visual-link:focus-visible .visual {
+  opacity: 1;
+}
+
 .project__outcome {
   color: color-mix(in srgb, var(--ink) 78%, var(--paper));
 }
@@ -415,7 +430,7 @@ a:hover > .external-arrow {
   pointer-events: none;
 }
 
-/* Harbor: every agent and every tool meet at one server. */
+/* Harbor: agents use the tools you have and build the ones you don't, under your rules. */
 
 .visual--harbor {
   display: grid;
@@ -451,6 +466,33 @@ a:hover > .external-arrow {
   height: clamp(18px, 2.2vw, 32px);
   background: color-mix(in srgb, var(--inverse) 28%, transparent);
   transition: background 240ms ease;
+}
+
+.hub__group {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: clamp(8px, 0.9vw, 12px);
+}
+
+.hub__items {
+  display: flex;
+  gap: clamp(6px, 0.8vw, 10px);
+}
+
+.hub__row:has(.hub__group) {
+  gap: clamp(12px, 1.6vw, 22px);
+}
+
+/* Tools agents build are drawn dashed: they don't exist until Harbor builds them. */
+.hub__group--built .hub__items span {
+  border-style: dashed;
+}
+
+.hub__caption {
+  margin: 0;
+  color: color-mix(in srgb, var(--inverse) 55%, transparent);
+  text-align: center;
 }
 
 .hub__row:first-child span::after { top: 100%; }
@@ -823,6 +865,17 @@ a:hover > .external-arrow {
 
 /* About -------------------------------------------------------------- */
 
+.about__lead a {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.14em;
+}
+
+.about__lead a:hover,
+.about__lead a:focus-visible {
+  text-decoration-thickness: 2px;
+}
+
 .about {
   padding-bottom: clamp(64px, 7vw, 100px);
 }
@@ -851,11 +904,13 @@ a:hover > .external-arrow {
   filter: grayscale(1) contrast(1.08);
 }
 
+/* One short sentence, set large across two lines so it holds the space
+   between the photo's top edge and the graph. */
 .about__lead {
-  max-width: 850px;
+  max-width: 9em;
   margin: clamp(24px, 4vw, 64px) 0 0;
   font-family: var(--serif);
-  font-size: clamp(32px, 3.8vw, 50px);
+  font-size: clamp(40px, 5.6vw, 84px);
   font-style: italic;
   line-height: 1.05;
   letter-spacing: -0.045em;
@@ -957,10 +1012,6 @@ a:hover > .external-arrow {
     gap: 14px;
   }
 
-  .theme-toggle span:last-child {
-    display: none;
-  }
-
   .menu-toggle {
     display: grid;
     place-items: center;
@@ -1046,19 +1097,10 @@ a:hover > .external-arrow {
   .point-wave-field {
     height: 90px;
     margin-bottom: 26px;
-    opacity: 0.58;
-  }
-
-  [data-theme="dark"] .point-wave-field {
-    opacity: 0.48;
   }
 
   .hero h1 {
     font-size: clamp(38px, 10.7vw, 72px);
-  }
-
-  .hero h1 span {
-    padding: 0;
   }
 
   .hero__bottom {
@@ -1117,7 +1159,7 @@ a:hover > .external-arrow {
   }
 
   .point-wave-field {
-    opacity: 0.44;
+    opacity: 0.8;
   }
 }
 
