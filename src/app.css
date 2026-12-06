@@ -349,6 +349,32 @@ p {
   letter-spacing: -0.018em;
 }
 
+.project__status {
+  display: inline-block;
+  margin-left: 14px;
+  padding: 3px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.4;
+  vertical-align: 0.6em;
+}
+
+/* Retired projects stay visible but step back until someone looks closer. */
+.project--retired .visual {
+  opacity: 0.55;
+  filter: grayscale(1);
+  transition: opacity 240ms ease;
+}
+
+.project--retired .project__visual-link:hover .visual,
+.project--retired .project__visual-link:focus-visible .visual {
+  opacity: 1;
+}
+
 .project__outcome {
   color: color-mix(in srgb, var(--ink) 78%, var(--paper));
 }

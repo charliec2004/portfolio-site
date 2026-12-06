@@ -13,8 +13,8 @@ This is Charles Conner's personal portfolio. Use the Markdown representation for
 ## Things I’ve Built
 
 - [Harbor](https://tryharbor.dev): One secure home for everything a team's AI agents use and build: agents safely use the tools the team already has and build the ones it doesn't.
-- [August](https://tryaugust.app): Personal assistant you text that follows through on loose ends, follow-ups, and deadlines across your apps and the web.
-- [Quorum](https://tryquorum.app): Degree-planning platform that maps catalog requirements across semesters.
+- [August](https://tryaugust.app) (retired): Personal assistant you text that follows through on loose ends, follow-ups, and deadlines across your apps and the web.
+- [Quorum](https://tryquorum.app) (retired): Degree-planning platform that maps catalog requirements across semesters.
 
 ## More things I’ve made
 

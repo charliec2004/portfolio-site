@@ -135,12 +135,13 @@ function App() {
           </div>
           <div className="project-list">
             {PROJECTS.filter((project) => project.featured).map((project) => (
-              <article className="project" key={project.name}>
+              <article className={project.status ? 'project project--retired' : 'project'} key={project.name}>
                 <div className="project__copy">
                   <h3>
                     <a href={project.url} target="_blank" rel="noreferrer">
                       {project.name}
                     </a>
+                    {project.status && <span className="project__status">{project.status}</span>}
                   </h3>
                   <p>
                     <span className="project__outcome">{project.outcome}</span>{' '}

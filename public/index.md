@@ -19,7 +19,7 @@ Let any agent safely use the tools you already have, and build the ones you donâ
 - URL: https://tryharbor.dev
 - Technologies: TypeScript, Node.js, MCP
 
-### August
+### August (retired)
 
 A personal assistant you can text.
 
@@ -28,7 +28,7 @@ Hand off the follow-ups, deadlines, and loose ends on your mind.
 - URL: https://tryaugust.app
 - Technologies: TypeScript, Next.js, Convex, Cloudflare Workers
 
-### Quorum
+### Quorum (retired)
 
 A clearer path through your degree.
 
