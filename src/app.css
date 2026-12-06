@@ -865,6 +865,17 @@ a:hover > .external-arrow {
 
 /* About -------------------------------------------------------------- */
 
+.about__lead a {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.14em;
+}
+
+.about__lead a:hover,
+.about__lead a:focus-visible {
+  text-decoration-thickness: 2px;
+}
+
 .about {
   padding-bottom: clamp(64px, 7vw, 100px);
 }

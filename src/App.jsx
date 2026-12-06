@@ -180,7 +180,8 @@ function App() {
             />
             <div className="about__body">
               <p className="about__lead">
-                I’m currently studying computer science at Chapman University.
+                I’m currently building{' '}
+                <a href="https://tryharbor.dev" target="_blank" rel="noreferrer">Harbor</a>.
               </p>
               <ContributionIsland />
             </div>

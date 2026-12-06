@@ -55,7 +55,7 @@ Predicting tennis outcomes from player stats and surface-specific Elo ratings.
 
 ## Me
 
-I’m currently studying computer science at Chapman University.
+I’m currently building [Harbor](https://tryharbor.dev).
 
 ## Contact
 
