@@ -415,7 +415,7 @@ a:hover > .external-arrow {
   pointer-events: none;
 }
 
-/* Harbor: agents use the software you have and run the software you're missing. */
+/* Harbor: agents use the tools you have and build the ones you don't, under your rules. */
 
 .visual--harbor {
   display: grid;
@@ -469,8 +469,8 @@ a:hover > .external-arrow {
   gap: clamp(12px, 1.6vw, 22px);
 }
 
-/* Software you're missing is drawn dashed: Harbor is where it runs. */
-.hub__group--missing .hub__items span {
+/* Tools agents build are drawn dashed: they don't exist until Harbor builds them. */
+.hub__group--built .hub__items span {
   border-style: dashed;
 }
 

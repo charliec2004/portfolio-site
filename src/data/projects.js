@@ -4,8 +4,8 @@ export const PROJECTS = [
     visual: 'harbor',
     featured: true,
     url: 'https://tryharbor.dev',
-    outcome: 'Software for your AI agents.',
-    description: 'A way to use the software you already have, and a place to run the software you’re missing.',
+    outcome: 'One secure home for everything your agents use and build.',
+    description: 'Let any agent safely use the tools you already have, and build the ones you don’t.',
     tech: ['TypeScript', 'Node.js', 'MCP'],
   },
   {
