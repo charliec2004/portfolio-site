@@ -189,7 +189,7 @@ function App() {
         </section>
 
         <section className="contact section-shell" id="contact" aria-labelledby="contact-title">
-          <h2 id="contact-title">Let’s talk.</h2>
+          <h2 id="contact-title">Contact</h2>
           <div className="email-row">
             <a href={`mailto:${EMAIL}`}>{EMAIL}<span aria-hidden="true"> ↗</span></a>
             <button className="email-button" type="button" onClick={copyEmail} aria-live="polite" aria-atomic="true">
