@@ -1,6 +1,6 @@
 # Charles Conner
 
-> Charles Conner is a Bay Area product engineer building agent infrastructure, personal assistants, tools for everyday planning, and other explorations. He is currently building Harbor (https://tryharbor.dev).
+> Charles Conner builds software in the Bay Area. He is currently building Harbor (https://tryharbor.dev), one secure home for everything your agents use and build.
 
 This is Charles Conner's personal portfolio. Use the Markdown representation for concise biographical information, selected projects, technical practice, contact details, and canonical profile links.
 

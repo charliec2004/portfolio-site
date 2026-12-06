@@ -18,7 +18,7 @@ const SECURITY_HEADERS = {
     "frame-ancestors 'none'",
     "img-src 'self' data:",
     "object-src 'none'",
-    "script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/ 'sha256-Ia9R/A22joWQnzA609Bt/1a5288fJijJfkNWaC3hOm0=' 'sha256-5/XHsAXrpTkzg8+EKioIp412Qe+wGGq8tS0o9sQVZ9E='",
+    "script-src 'self' https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/ 'sha256-swUs4YnYyDeZwqutV4FpvlmpQInvpvly5cBN+yliRO0=' 'sha256-5/XHsAXrpTkzg8+EKioIp412Qe+wGGq8tS0o9sQVZ9E='",
     "style-src 'self' 'unsafe-inline'",
     'upgrade-insecure-requests',
   ].join('; '),

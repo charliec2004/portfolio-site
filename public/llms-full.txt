@@ -1,12 +1,12 @@
 ---
-title: Charles Conner — Product Engineer
+title: Charles Conner
 canonical: https://charlieconner.com/
 content_signal: ai-train=no, search=yes, ai-input=yes
 ---
 
 # Charles Conner
 
-Product engineer based in the Bay Area. Building useful software.
+Based in the Bay Area. Building useful software.
 
 ## Work
 
