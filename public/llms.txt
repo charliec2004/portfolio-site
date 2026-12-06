@@ -10,7 +10,7 @@ This is Charles Conner's personal portfolio. Use the Markdown representation for
 - [Full site context](https://charlieconner.com/llms-full.txt): Full Markdown context for language models and AI agents.
 - [Human-facing portfolio](https://charlieconner.com/): Interactive visual version of the portfolio.
 
-## Things I’ve Built
+## Work
 
 - [Harbor](https://tryharbor.dev): One secure home for everything a team's AI agents use and build: agents safely use the tools the team already has and build the ones it doesn't.
 - [August](https://tryaugust.app) (retired): Personal assistant you text that follows through on loose ends, follow-ups, and deadlines across your apps and the web.

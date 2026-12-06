@@ -8,7 +8,7 @@ content_signal: ai-train=no, search=yes, ai-input=yes
 
 Product engineer based in the Bay Area. Building useful software.
 
-## Things I’ve Built
+## Work
 
 ### Harbor
 
@@ -53,7 +53,7 @@ Predicting tennis outcomes from player stats and surface-specific Elo ratings.
 - URL: https://github.com/charliec2004/ML-Tennis-Match-Predictor
 - Technologies: Python, scikit-learn, Pandas
 
-## About
+## Me
 
 I’m currently studying computer science at Chapman University.
 

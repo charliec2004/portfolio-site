@@ -100,7 +100,7 @@ function App() {
 
         <nav className={menuOpen ? 'site-nav is-open' : 'site-nav'} aria-label="Primary">
           <a href="#work" onClick={closeMenu}>Work</a>
-          <a href="#about" onClick={closeMenu}>About</a>
+          <a href="#about" onClick={closeMenu}>Me</a>
           <a href="#contact" onClick={closeMenu}>Contact</a>
         </nav>
 
@@ -129,7 +129,7 @@ function App() {
 
         <section className="work section-shell" id="work" aria-labelledby="work-title">
           <div className="section-heading">
-            <h2 className="section-title" id="work-title">Things I’ve Built</h2>
+            <h2 className="section-title" id="work-title">Work</h2>
           </div>
           <div className="project-list">
             {PROJECTS.filter((project) => project.featured).map((project) => (
@@ -166,7 +166,7 @@ function App() {
         </section>
 
         <section className="about section-shell" id="about" aria-labelledby="about-title">
-          <h2 className="section-title" id="about-title">About</h2>
+          <h2 className="section-title" id="about-title">Me</h2>
 
           <div className="about__grid">
             <img
