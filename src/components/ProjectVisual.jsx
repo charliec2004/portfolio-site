@@ -1,8 +1,26 @@
-const TERMS = ['Fall 2025', 'Spring 2026', 'Fall 2026', 'Spring 2027'];
+import { useUpcomingTerms } from '../lib/terms';
+
 const AGENTS = ['Claude', 'ChatGPT', 'Cursor', 'Codex'];
 const EXISTING_TOOLS = ['CRM', 'Email', 'Docs'];
 const BUILT_TOOLS = ['Web app', 'Workflow', 'Slack agent'];
 const FILLED_CELLS = new Set([3, 6, 8, 13, 16, 17, 22, 26, 31]);
+
+/** Four terms from today, so the plan never looks like an old screenshot. */
+function PlanTerms() {
+  const terms = useUpcomingTerms(4);
+  return (
+    <div className="plan__terms">
+      {terms.map((term) => (
+        <div className="plan__term" key={term}>
+          <span>{term}</span>
+          <i />
+          <i />
+          <i />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /**
  * Decorative, monochrome illustrations for each project. Any figures shown
@@ -69,16 +87,7 @@ export default function ProjectVisual({ kind }) {
             <span>Degree plan</span>
             <span>Computer Science, B.S.</span>
           </div>
-          <div className="plan__terms">
-            {TERMS.map((term) => (
-              <div className="plan__term" key={term}>
-                <span>{term}</span>
-                <i />
-                <i />
-                <i />
-              </div>
-            ))}
-          </div>
+          <PlanTerms />
         </div>
       </div>
     );

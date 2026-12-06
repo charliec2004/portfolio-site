@@ -15,7 +15,7 @@ export const PROJECTS = [
     url: 'https://tryaugust.app',
     status: 'Retired',
     outcome: 'Text it the work. Get back the result.',
-    description: 'August chases the follow-ups, deadlines, and loose ends, then tells you when they’re done.',
+    description: 'August takes the follow-ups, deadlines, and loose ends off your plate.',
     tech: ['TypeScript', 'Next.js', 'Convex', 'Cloudflare Workers'],
   },
   {

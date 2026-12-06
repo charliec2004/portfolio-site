@@ -23,7 +23,7 @@ Let any agent safely use the tools you already have, and build the ones you donâ
 
 Text it the work. Get back the result.
 
-August chases the follow-ups, deadlines, and loose ends, then tells you when theyâ€™re done.
+August takes the follow-ups, deadlines, and loose ends off your plate.
 
 - URL: https://tryaugust.app
 - Technologies: TypeScript, Next.js, Convex, Cloudflare Workers

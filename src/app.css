@@ -904,11 +904,13 @@ a:hover > .external-arrow {
   filter: grayscale(1) contrast(1.08);
 }
 
+/* One short sentence, set large across two lines so it holds the space
+   between the photo's top edge and the graph. */
 .about__lead {
-  max-width: 850px;
+  max-width: 9em;
   margin: clamp(24px, 4vw, 64px) 0 0;
   font-family: var(--serif);
-  font-size: clamp(32px, 3.8vw, 50px);
+  font-size: clamp(40px, 5.6vw, 84px);
   font-style: italic;
   line-height: 1.05;
   letter-spacing: -0.045em;
