@@ -21,9 +21,9 @@ Let any agent safely use the tools you already have, and build the ones you donâ
 
 ### August (retired)
 
-A personal assistant you can text.
+Text it the work. Get back the result.
 
-Hand off the follow-ups, deadlines, and loose ends on your mind.
+August chases the follow-ups, deadlines, and loose ends, then tells you when theyâ€™re done.
 
 - URL: https://tryaugust.app
 - Technologies: TypeScript, Next.js, Convex, Cloudflare Workers

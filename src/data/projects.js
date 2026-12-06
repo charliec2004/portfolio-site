@@ -14,8 +14,8 @@ export const PROJECTS = [
     featured: true,
     url: 'https://tryaugust.app',
     status: 'Retired',
-    outcome: 'A personal assistant you can text.',
-    description: 'Hand off the follow-ups, deadlines, and loose ends on your mind.',
+    outcome: 'Text it the work. Get back the result.',
+    description: 'August chases the follow-ups, deadlines, and loose ends, then tells you when they’re done.',
     tech: ['TypeScript', 'Next.js', 'Convex', 'Cloudflare Workers'],
   },
   {
