@@ -111,7 +111,6 @@ function App() {
           aria-label="Toggle color theme"
         >
           <span className="theme-toggle__icon" aria-hidden="true" />
-          <span>Theme</span>
         </button>
       </header>
 
