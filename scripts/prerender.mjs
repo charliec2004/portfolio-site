@@ -6,6 +6,16 @@ import { createServer } from 'vite';
 
 const SITE_URL = 'https://charlieconner.com';
 
+// Inline the built stylesheet so first paint needs no extra CSS request.
+async function inlineStylesheets(html) {
+  let output = html;
+  for (const match of html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/g)) {
+    const css = (await readFile(`dist${match[1]}`, 'utf8')).replace(/<\/style/gi, '<\\/style');
+    output = output.replace(match[0], () => `<style>${css}</style>`);
+  }
+  return output;
+}
+
 const escapeAttribute = (value) => value
   .replaceAll('&', '&amp;')
   .replaceAll('"', '&quot;')
@@ -52,7 +62,7 @@ const server = await createServer({
 try {
   const { default: App } = await server.ssrLoadModule('/src/App.jsx');
   const { prerenderPaths, resolveRoute } = await server.ssrLoadModule('/src/lib/routes.js');
-  const template = await readFile('dist/index.html', 'utf8');
+  const template = await inlineStylesheets(await readFile('dist/index.html', 'utf8'));
   const root = '<div id="root"></div>';
   if (!template.includes(root)) throw new Error('Build output is missing the app root');
 

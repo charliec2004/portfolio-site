@@ -68,7 +68,9 @@ export default function Home({ theme }) {
         <div className="about__grid">
           <img
             className="portrait"
-            src="/charles-conner.webp"
+            src="/assets/charles-conner-680-bb2fe49f.webp"
+            srcSet="/assets/charles-conner-360-a64ac758.webp 360w, /assets/charles-conner-680-bb2fe49f.webp 680w, /assets/charles-conner-900-3c40c59a.webp 900w"
+            sizes="(max-width: 720px) 240px, (max-width: 980px) 32vw, 332px"
             alt="Charles Conner"
             width="900"
             height="1117"

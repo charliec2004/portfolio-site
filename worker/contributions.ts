@@ -4,15 +4,44 @@ import type { Contributions } from '../src/lib/contributions.js';
 
 export const CONTRIBUTIONS_KEY = 'github-contributions:v1';
 
-export async function readContributions(env: Env): Promise<{ data: Contributions; source: string }> {
+interface RenderedContributions {
+  data: Contributions;
+  html: string;
+  source: string;
+}
+
+let cachedRaw: string | null = null;
+let cachedKv: RenderedContributions | null = null;
+let cachedFallback: RenderedContributions | null = null;
+
+function fallbackContributions(): RenderedContributions {
+  if (!cachedFallback) {
+    cachedFallback = {
+      data: fallback,
+      html: renderContributionGraph(fallback),
+      source: 'fallback',
+    };
+  }
+  return cachedFallback;
+}
+
+export async function readContributions(env: Env): Promise<RenderedContributions> {
   try {
-    const stored = await env.CONTRIBUTIONS.get(CONTRIBUTIONS_KEY, { type: 'json', cacheTtl: 60 });
-    if (validContributions(stored)) return { data: stored, source: 'kv' };
+    const raw = await env.CONTRIBUTIONS.get(CONTRIBUTIONS_KEY, { type: 'text', cacheTtl: 60 });
+    if (raw !== null) {
+      if (raw === cachedRaw && cachedKv) return cachedKv;
+      const stored: unknown = JSON.parse(raw);
+      if (validContributions(stored)) {
+        cachedRaw = raw;
+        cachedKv = { data: stored, html: renderContributionGraph(stored), source: 'kv' };
+        return cachedKv;
+      }
+    }
     console.warn('contributions snapshot missing or invalid; using bundled fallback');
   } catch (error) {
     console.error('contributions storage unavailable; using bundled fallback', error);
   }
-  return { data: fallback, source: 'fallback' };
+  return fallbackContributions();
 }
 
 // Cron is the sole runtime writer: visitor traffic cannot cause a GitHub stampede.
@@ -37,8 +66,8 @@ export async function contributionResponse(request: Request, env: Env) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response('Method not allowed.', { status: 405, headers: { Allow: 'GET, HEAD', 'Cache-Control': 'no-store' } });
   }
-  const { data, source } = await readContributions(env);
-  return new Response(request.method === 'HEAD' ? null : renderContributionGraph(data), {
+  const { data, html, source } = await readContributions(env);
+  return new Response(request.method === 'HEAD' ? null : html, {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-cache',
@@ -50,10 +79,10 @@ export async function contributionResponse(request: Request, env: Env) {
 
 export async function updateContributionHTML(response: Response, env: Env) {
   if (!response.ok || !response.headers.get('Content-Type')?.includes('text/html')) return response;
-  const { data, source } = await readContributions(env);
+  const { data, html, source } = await readContributions(env);
   const updated = new HTMLRewriter().on('.contributions-island', {
     element(element) {
-      element.setInnerContent(renderContributionGraph(data), { html: true });
+      element.setInnerContent(html, { html: true });
     },
   }).transform(response);
   // Asset validators no longer identify the transformed representation.
