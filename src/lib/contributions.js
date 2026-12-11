@@ -55,7 +55,10 @@ export function validContributions(value) {
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const DAY_FORMAT = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+const FULL_MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
 
 /** Shared markup for build-time fallback and live Worker responses.
  * All interpolated values are validated dates/numbers or fixed strings.
@@ -80,6 +83,9 @@ export function renderContributionGraph(data) {
     lastColumn = column;
     return `<span style="grid-column:${column + 1}">${MONTHS[Number(day.date.slice(5, 7)) - 1]}</span>`;
   }).join('');
-  const cells = days.map((day, index) => `<span class="contributions__day" data-level="${day.level}"${day.future ? ' data-future="true"' : ` title="${day.count || 'No'} contribution${day.count === 1 ? '' : 's'} on ${DAY_FORMAT.format(new Date(`${day.date}T00:00:00Z`))}"`}${index === 0 ? ` style="grid-row-start:${lead + 1}"` : ''}></span>`).join('');
+  const cells = days.map((day, index) => {
+    const label = `${FULL_MONTHS[Number(day.date.slice(5, 7)) - 1]} ${Number(day.date.slice(8, 10))}`;
+    return `<span class="contributions__day" data-level="${day.level}"${day.future ? ' data-future="true"' : ` title="${day.count || 'No'} contribution${day.count === 1 ? '' : 's'} on ${label}"`}${index === 0 ? ` style="grid-row-start:${lead + 1}"` : ''}></span>`;
+  }).join('');
   return `<figure class="contributions" aria-labelledby="contributions-title" style="--weeks:${weeks}"><figcaption class="contributions__header"><span><span id="contributions-title">${data.total.toLocaleString('en-US')} contributions in ${year}</span><a href="https://github.com/${GITHUB_USER}" target="_blank" rel="noreferrer">@${GITHUB_USER}<span class="external-arrow" aria-hidden="true"><svg viewBox="0 0 12 12" focusable="false"><path d="M2.25 9.75 9.75 2.25M4.25 2.25h5.5v5.5"></path></svg></span></a></span><div class="contributions__legend" aria-hidden="true"><span>Less</span>${[0, 1, 2, 3, 4].map((level) => `<span class="contributions__day" data-level="${level}"></span>`).join('')}<span>More</span></div></figcaption><div class="contributions__scroll"><div class="contributions__months" aria-hidden="true">${months}</div><div class="contributions__grid">${cells}</div></div></figure>`;
 }
