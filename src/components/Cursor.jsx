@@ -21,10 +21,13 @@ export default function Cursor() {
     let x = 0;
     let y = 0;
     let hasPointer = false;
-    const metricsContext = document.createElement('canvas').getContext('2d');
+    let metricsContext;
     const metricsCache = new Map();
 
     const getGlyphMetrics = (style, character) => {
+      if (metricsContext === undefined) {
+        metricsContext = document.createElement('canvas').getContext('2d');
+      }
       if (!metricsContext) return null;
 
       const renderedCharacter = style.textTransform === 'uppercase'

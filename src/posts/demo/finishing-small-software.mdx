@@ -1,0 +1,74 @@
+import LoopDiagram from './LoopDiagram.jsx'
+
+export const meta = {
+  title: 'Finishing small software',
+  description: 'Most tools never fail outright. They stall at ninety percent. A few habits that carry them the rest of the way.',
+  date: '2026-11-24',
+}
+
+Most of the software I've abandoned didn't break. It stopped one step short of done: the demo worked, the edge cases waited, and the next idea arrived before the last one shipped.
+
+This is a short list of what has helped me carry small tools across the line. None of it is new. All of it is easy to forget on a *Tuesday night* when the interesting part is over.
+
+## Decide what done means first
+
+Before writing code, I write one sentence that describes the finished thing from the user's side. Not the architecture, not the stack. Something like:
+
+> A student worker opens the page, sees this week's shifts, and swaps one without emailing anyone.
+
+If a task doesn't move that sentence closer to true, it waits. That rule alone has cut more scope than any planning document I've written.
+
+<Callout>
+If you can't say what done looks like in one sentence, the project isn't small yet. **Cut until you can.**
+</Callout>
+
+## Make the loop short
+
+The fastest way to finish is to see the result of every change within seconds. When the loop stretches to minutes, I start batching changes, and batched changes are where the confusing bugs live.
+
+<Figure caption="The loop I aim for. Anything that slows one step down gets fixed before new features.">
+  <LoopDiagram />
+</Figure>
+
+Before every commit, I ask three questions:
+
+1. Does it still do the one sentence?
+2. Did I add anything a user will never see?
+3. Would I be comfortable if this were the last commit?
+
+## Keep the data boring
+
+Small tools rarely need clever storage. A flat file or a single table gets surprisingly far, and every layer you skip is a layer you never debug.
+
+```js
+// One row per shift. Nothing else needs to know how it's stored.
+export function swapShift(shifts, from, to) {
+  return shifts.map((shift) =>
+    shift.id === from.id ? { ...shift, owner: to.owner } : shift,
+  );
+}
+```
+
+When `swapShift` stays a pure function, testing it takes one line, and nobody has to start a database to understand it.
+
+| Storage | Setup | Good until |
+| --- | --- | --- |
+| JSON file | Minutes | A few hundred records |
+| SQLite | An hour | Most single-team tools |
+| Hosted Postgres | An afternoon | Well past where small tools stop |
+
+<PullQuote>
+The last ten percent isn't polish. It's the part where the tool starts working for someone other than you.
+</PullQuote>
+
+## Ship it somewhere real
+
+A tool that only runs on my laptop isn't finished, no matter how complete the code is.[^1] Putting it on a real URL surfaces the problems that matter: slow first loads, confusing empty states, the button nobody notices.
+
+- Deploy on the first day, even if the page says almost nothing.
+- Hand the link to one person and watch them use it.
+- Fix what they trip on before adding what you planned.
+
+None of this guarantees a project gets finished. It removes the most common reasons it doesn't, and that has been enough more often than not. What happens after launch is its own subject; I wrote a little about it in [Interfaces for the second visit](/blog/interfaces-for-the-second-visit).
+
+[^1]: "Somewhere real" can be as small as a link a friend can open. The point is that someone else's browser is involved.

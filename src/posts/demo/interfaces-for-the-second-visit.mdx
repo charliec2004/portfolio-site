@@ -1,0 +1,41 @@
+export const meta = {
+  title: 'Interfaces for the second visit',
+  description: 'First impressions get the attention. Returning users get the work done.',
+  date: '2026-10-30',
+}
+
+Most interface reviews happen on the first visit. Someone opens the page cold, reacts, and the team tunes for that reaction. It makes sense: the first visit is when people decide whether to stay.
+
+But the people who stay come back, and the second visit asks different questions. They already know what the product is. Now they want to know *where they left off*.
+
+## What changes on the way back
+
+On a return visit, orientation matters less than continuity. A returning user is looking for three things, usually in this order:
+
+- What changed since I was last here
+- What is waiting on me
+- How to get back to the thing I was doing
+
+None of those are answered by a hero section.
+
+<Figure
+  src="/og.png"
+  alt="The site's share card: the name Charles Conner in large type above the domain, on an off-white background."
+  width={1200}
+  height={630}
+  caption="A share card is a first-visit surface. It should say who and where, then get out of the way."
+/>
+
+## Designing for both
+
+The trick is not to choose. A page can greet strangers and still respect regulars if the greeting is short and the work sits one step below it.
+
+> Good defaults are a form of memory. They remember what most people wanted so each person doesn't have to say it again.
+
+In practice that means storing a little state, like the last tab someone opened, and restoring it quietly. Even a single `localStorage` key can make a tool feel like it was waiting for you.
+
+<Callout>
+Restoring state should never surprise anyone. If the saved view no longer exists, fall back to the default without an error message.
+</Callout>
+
+The second visit is where software earns a habit. It's worth designing on purpose.

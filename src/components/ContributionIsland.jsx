@@ -12,18 +12,44 @@ function ContributionIsland() {
   const island = useRef(null);
 
   useEffect(() => {
+    const node = island.current;
+    if (!node) return undefined;
+
     function scrollToToday() {
-      const scroller = island.current?.querySelector('.contributions__scroll');
+      const scroller = node.querySelector('.contributions__scroll');
       const today = scroller?.querySelector('.contributions__day[data-future]');
       if (today && scroller.scrollWidth > scroller.clientWidth) {
         scroller.scrollLeft = today.offsetLeft - scroller.clientWidth + today.offsetWidth * 2;
       }
     }
-    scrollToToday();
+
+    // Defer the horizontal scroll measurement until the graph approaches the
+    // viewport so initial page load does not force layout on a below-the-fold grid.
+    let scrollFrame = null;
+    let observer = null;
+    if (typeof IntersectionObserver === 'function') {
+      observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        observer = null;
+        scrollToToday();
+      }, { rootMargin: '250px 0px' });
+      observer.observe(node);
+    } else {
+      scrollFrame = window.requestAnimationFrame(scrollToToday);
+    }
 
     // Production keeps server-rendered markup; refresh only this small island.
-    // Vite/GitHub Pages can keep their build-time fallback if the API is absent.
-    if (RENDER_GRAPH) return;
+    // The Worker already injected the latest KV snapshot into the HTML, so
+    // skip an immediate duplicate fetch on mount and refresh on interval,
+    // tab return, or bfcache restore.
+    if (RENDER_GRAPH) {
+      return () => {
+        observer?.disconnect();
+        if (scrollFrame !== null) window.cancelAnimationFrame(scrollFrame);
+      };
+    }
+
     let controller;
     let disposed = false;
     async function refresh() {
@@ -47,14 +73,20 @@ function ContributionIsland() {
         controller = undefined;
       }
     }
-    void refresh();
+    const onPageShow = (event) => {
+      if (event.persisted) void refresh();
+    };
     const interval = window.setInterval(refresh, 5 * 60 * 1000);
     document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('pageshow', onPageShow);
     return () => {
       disposed = true;
+      observer?.disconnect();
+      if (scrollFrame !== null) window.cancelAnimationFrame(scrollFrame);
       controller?.abort();
       window.clearInterval(interval);
       document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('pageshow', onPageShow);
     };
   }, []);
 

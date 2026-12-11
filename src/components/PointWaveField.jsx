@@ -104,14 +104,9 @@ void main() {
 
 function createShader(gl, type, source) {
   const shader = gl.createShader(type);
+  if (!shader) return null;
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
-
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    gl.deleteShader(shader);
-    return null;
-  }
-
   return shader;
 }
 
@@ -126,12 +121,19 @@ function createProgram(gl) {
   }
 
   const program = gl.createProgram();
+  if (!program) {
+    gl.deleteShader(vertexShader);
+    gl.deleteShader(fragmentShader);
+    return null;
+  }
+
   gl.attachShader(program, vertexShader);
   gl.attachShader(program, fragmentShader);
   gl.linkProgram(program);
   gl.deleteShader(vertexShader);
   gl.deleteShader(fragmentShader);
 
+  // Checking LINK_STATUS alone avoids two extra synchronous GPU compile stalls.
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     gl.deleteProgram(program);
     return null;
@@ -143,239 +145,278 @@ function createProgram(gl) {
 export default function PointWaveField({ theme }) {
   const canvasRef = useRef(null);
   const rendererRef = useRef(null);
+  const themeRef = useRef(theme);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
 
-    let gl;
-    try {
-      gl = canvas.getContext('webgl2', {
-        alpha: false,
-        antialias: false,
-        depth: false,
-        preserveDrawingBuffer: false,
-        stencil: false,
-      });
-    } catch {
-      canvas.hidden = true;
-      return undefined;
-    }
+    let cancelled = false;
+    let teardown = null;
+    let initTimer = null;
 
-    if (!gl) {
-      canvas.hidden = true;
-      return undefined;
-    }
+    const init = () => {
+      initTimer = null;
+      if (cancelled) return;
 
-    let program;
-    try {
-      program = createProgram(gl);
-    } catch {
-      canvas.hidden = true;
-      return undefined;
-    }
-
-    if (!program) {
-      canvas.hidden = true;
-      return undefined;
-    }
-
-    const positionBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 3, -1, -1, 3]),
-      gl.STATIC_DRAW
-    );
-
-    const positionLocation = gl.getAttribLocation(program, 'a_position');
-    const resolutionLocation = gl.getUniformLocation(program, 'u_resolution');
-    const mouseLocation = gl.getUniformLocation(program, 'u_mouse');
-    const mouseStrengthLocation = gl.getUniformLocation(program, 'u_mouse_strength');
-    const timeLocation = gl.getUniformLocation(program, 'u_time');
-    const colorLocation = gl.getUniformLocation(program, 'u_color');
-    const backgroundLocation = gl.getUniformLocation(program, 'u_background');
-
-    gl.useProgram(program);
-    gl.enableVertexAttribArray(positionLocation);
-    gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const pointer = {
-      currentX: 0.5,
-      currentY: 0.5,
-      currentStrength: 0,
-      targetX: 0.5,
-      targetY: 0.5,
-      targetStrength: 0,
-    };
-
-    let animationFrame = null;
-    let isIntersecting = true;
-    let isDocumentVisible = !document.hidden;
-    let startTime = performance.now();
-    let pendingPointer = null;
-
-    const updateColor = (nextTheme) => {
-      if (nextTheme === 'dark') {
-        gl.uniform3f(colorLocation, 0.945, 0.945, 0.929);
-        gl.uniform3f(backgroundLocation, 0.039, 0.039, 0.039);
-      } else {
-        gl.uniform3f(colorLocation, 0.039, 0.039, 0.039);
-        gl.uniform3f(backgroundLocation, 0.957, 0.957, 0.941);
-      }
-    };
-
-    const resize = () => {
-      const { width, height } = canvas.getBoundingClientRect();
-      const maxDpr = window.innerWidth <= 720 ? 1 : 1.35;
-      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
-      const displayWidth = Math.max(1, Math.round(width * dpr));
-      const displayHeight = Math.max(1, Math.round(height * dpr));
-
-      if (canvas.width !== displayWidth || canvas.height !== displayHeight) {
-        canvas.width = displayWidth;
-        canvas.height = displayHeight;
+      let gl;
+      try {
+        gl = canvas.getContext('webgl2', {
+          alpha: false,
+          antialias: false,
+          depth: false,
+          powerPreference: 'low-power',
+          preserveDrawingBuffer: false,
+          stencil: false,
+        });
+      } catch {
+        canvas.hidden = true;
+        return;
       }
 
-      gl.viewport(0, 0, displayWidth, displayHeight);
-      gl.uniform2f(resolutionLocation, displayWidth, displayHeight);
-    };
+      if (!gl) {
+        canvas.hidden = true;
+        return;
+      }
 
-    const draw = (now = performance.now()) => {
-      animationFrame = null;
+      let program;
+      try {
+        program = createProgram(gl);
+      } catch {
+        canvas.hidden = true;
+        return;
+      }
 
-      // Pointer events can arrive faster than frames. Measure layout only once
-      // for the latest position, immediately before it is used.
-      if (pendingPointer) {
-        const { clientX, clientY } = pendingPointer;
-        pendingPointer = null;
-        const rect = canvas.getBoundingClientRect();
-        const inside = rect.width > 0 && rect.height > 0
-          && clientX >= rect.left && clientX <= rect.right
-          && clientY >= rect.top && clientY <= rect.bottom;
+      if (!program) {
+        canvas.hidden = true;
+        return;
+      }
 
-        pointer.targetStrength = inside ? 1 : 0;
-        if (inside) {
-          pointer.targetX = (clientX - rect.left) / rect.width;
-          pointer.targetY = 1 - ((clientY - rect.top) / rect.height);
+      const positionBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 3, -1, -1, 3]),
+        gl.STATIC_DRAW
+      );
+
+      const positionLocation = gl.getAttribLocation(program, 'a_position');
+      const resolutionLocation = gl.getUniformLocation(program, 'u_resolution');
+      const mouseLocation = gl.getUniformLocation(program, 'u_mouse');
+      const mouseStrengthLocation = gl.getUniformLocation(program, 'u_mouse_strength');
+      const timeLocation = gl.getUniformLocation(program, 'u_time');
+      const colorLocation = gl.getUniformLocation(program, 'u_color');
+      const backgroundLocation = gl.getUniformLocation(program, 'u_background');
+
+      gl.useProgram(program);
+      gl.enableVertexAttribArray(positionLocation);
+      gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+      const pointer = {
+        currentX: 0.5,
+        currentY: 0.5,
+        currentStrength: 0,
+        targetX: 0.5,
+        targetY: 0.5,
+        targetStrength: 0,
+      };
+
+      let animationFrame = null;
+      let isIntersecting = true;
+      let isDocumentVisible = !document.hidden;
+      let startTime = performance.now();
+      let pendingPointer = null;
+      let hasSized = false;
+
+      const updateColor = (nextTheme) => {
+        if (nextTheme === 'dark') {
+          gl.uniform3f(colorLocation, 0.945, 0.945, 0.929);
+          gl.uniform3f(backgroundLocation, 0.039, 0.039, 0.039);
+        } else {
+          gl.uniform3f(colorLocation, 0.039, 0.039, 0.039);
+          gl.uniform3f(backgroundLocation, 0.957, 0.957, 0.941);
         }
-      }
+      };
 
-      pointer.currentX += (pointer.targetX - pointer.currentX) * 0.08;
-      pointer.currentY += (pointer.targetY - pointer.currentY) * 0.08;
-      pointer.currentStrength += (
-        pointer.targetStrength - pointer.currentStrength
-      ) * 0.075;
+      const resize = (nextWidth, nextHeight) => {
+        let width = nextWidth;
+        let height = nextHeight;
+        if (width === undefined || height === undefined) {
+          const rect = canvas.getBoundingClientRect();
+          width = rect.width;
+          height = rect.height;
+        }
+        const maxDpr = window.innerWidth <= 720 ? 1 : 1.35;
+        const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+        const displayWidth = Math.max(1, Math.round(width * dpr));
+        const displayHeight = Math.max(1, Math.round(height * dpr));
 
-      // The opaque full-screen triangle overwrites every pixel.
-      gl.uniform2f(mouseLocation, pointer.currentX, pointer.currentY);
-      gl.uniform1f(mouseStrengthLocation, pointer.currentStrength);
-      gl.uniform1f(timeLocation, reducedMotion.matches ? 0 : (now - startTime) / 1000);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (!hasSized || canvas.width !== displayWidth || canvas.height !== displayHeight) {
+          hasSized = true;
+          canvas.width = displayWidth;
+          canvas.height = displayHeight;
+          gl.viewport(0, 0, displayWidth, displayHeight);
+          gl.uniform2f(resolutionLocation, displayWidth, displayHeight);
+        }
+      };
 
-      if (!reducedMotion.matches && isIntersecting && isDocumentVisible) {
-        animationFrame = window.requestAnimationFrame(draw);
-      }
-    };
-
-    const requestDraw = () => {
-      if (isIntersecting && isDocumentVisible && animationFrame === null) {
-        animationFrame = window.requestAnimationFrame(draw);
-      }
-    };
-
-    const onPointerMove = (event) => {
-      if (reducedMotion.matches || !finePointer.matches
-        || !isIntersecting || !isDocumentVisible) return;
-
-      pendingPointer = { clientX: event.clientX, clientY: event.clientY };
-      requestDraw();
-    };
-
-    const onPointerLeave = () => {
-      if (reducedMotion.matches) return;
-      pendingPointer = null;
-      pointer.targetStrength = 0;
-      requestDraw();
-    };
-
-    const onVisibilityChange = () => {
-      isDocumentVisible = !document.hidden;
-      if (isDocumentVisible) {
-        startTime = performance.now();
-        requestDraw();
-      } else if (animationFrame !== null) {
-        window.cancelAnimationFrame(animationFrame);
+      const draw = (now = performance.now()) => {
         animationFrame = null;
-      }
-    };
+        if (!hasSized) resize();
 
-    const onMotionChange = () => {
-      pendingPointer = null;
-      pointer.currentStrength = 0;
-      pointer.targetStrength = 0;
-      requestDraw();
-    };
-    const onResize = () => {
-      resize();
-      requestDraw();
-    };
-    const resizeObserver = typeof ResizeObserver === 'function'
-      ? new ResizeObserver(onResize)
-      : null;
-    const intersectionObserver = typeof IntersectionObserver === 'function'
-      ? new IntersectionObserver(([entry]) => {
-        isIntersecting = entry.isIntersecting;
-        if (isIntersecting) {
-          onResize();
+        // Pointer events can arrive faster than frames. Measure layout only once
+        // for the latest position, immediately before it is used.
+        if (pendingPointer) {
+          const { clientX, clientY } = pendingPointer;
+          pendingPointer = null;
+          const rect = canvas.getBoundingClientRect();
+          const inside = rect.width > 0 && rect.height > 0
+            && clientX >= rect.left && clientX <= rect.right
+            && clientY >= rect.top && clientY <= rect.bottom;
+
+          pointer.targetStrength = inside ? 1 : 0;
+          if (inside) {
+            pointer.targetX = (clientX - rect.left) / rect.width;
+            pointer.targetY = 1 - ((clientY - rect.top) / rect.height);
+          }
+        }
+
+        pointer.currentX += (pointer.targetX - pointer.currentX) * 0.08;
+        pointer.currentY += (pointer.targetY - pointer.currentY) * 0.08;
+        pointer.currentStrength += (
+          pointer.targetStrength - pointer.currentStrength
+        ) * 0.075;
+
+        // The opaque full-screen triangle overwrites every pixel.
+        gl.uniform2f(mouseLocation, pointer.currentX, pointer.currentY);
+        gl.uniform1f(mouseStrengthLocation, pointer.currentStrength);
+        gl.uniform1f(timeLocation, reducedMotion.matches ? 0 : (now - startTime) / 1000);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+        if (!reducedMotion.matches && isIntersecting && isDocumentVisible) {
+          animationFrame = window.requestAnimationFrame(draw);
+        }
+      };
+
+      const requestDraw = () => {
+        if (isIntersecting && isDocumentVisible && animationFrame === null) {
+          animationFrame = window.requestAnimationFrame(draw);
+        }
+      };
+
+      const onPointerMove = (event) => {
+        if (reducedMotion.matches || !finePointer.matches
+          || !isIntersecting || !isDocumentVisible) return;
+
+        pendingPointer = { clientX: event.clientX, clientY: event.clientY };
+        requestDraw();
+      };
+
+      const onPointerLeave = () => {
+        if (reducedMotion.matches) return;
+        pendingPointer = null;
+        pointer.targetStrength = 0;
+        requestDraw();
+      };
+
+      const onVisibilityChange = () => {
+        isDocumentVisible = !document.hidden;
+        if (isDocumentVisible) {
+          startTime = performance.now();
+          requestDraw();
         } else if (animationFrame !== null) {
           window.cancelAnimationFrame(animationFrame);
           animationFrame = null;
         }
-      })
-      : null;
+      };
 
-    resizeObserver?.observe(canvas);
-    intersectionObserver?.observe(canvas);
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('resize', onResize, { passive: true });
-    document.documentElement.addEventListener('mouseleave', onPointerLeave);
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    if (typeof reducedMotion.addEventListener === 'function') {
-      reducedMotion.addEventListener('change', onMotionChange);
-    } else {
-      reducedMotion.addListener?.(onMotionChange);
-    }
+      const onMotionChange = () => {
+        pendingPointer = null;
+        pointer.currentStrength = 0;
+        pointer.targetStrength = 0;
+        requestDraw();
+      };
 
-    rendererRef.current = (nextTheme) => {
-      updateColor(nextTheme);
+      const onResize = (entries) => {
+        const box = Array.isArray(entries) ? entries[0]?.contentRect : null;
+        resize(box?.width, box?.height);
+        requestDraw();
+      };
+
+      const resizeObserver = typeof ResizeObserver === 'function'
+        ? new ResizeObserver(onResize)
+        : null;
+      const intersectionObserver = typeof IntersectionObserver === 'function'
+        ? new IntersectionObserver(([entry]) => {
+          isIntersecting = entry.isIntersecting;
+          if (isIntersecting) {
+            if (!hasSized) resize();
+            requestDraw();
+          } else if (animationFrame !== null) {
+            window.cancelAnimationFrame(animationFrame);
+            animationFrame = null;
+          }
+        })
+        : null;
+
+      resizeObserver?.observe(canvas);
+      intersectionObserver?.observe(canvas);
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      window.addEventListener('resize', onResize, { passive: true });
+      document.documentElement.addEventListener('mouseleave', onPointerLeave);
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      if (typeof reducedMotion.addEventListener === 'function') {
+        reducedMotion.addEventListener('change', onMotionChange);
+      } else {
+        reducedMotion.addListener?.(onMotionChange);
+      }
+
+      rendererRef.current = (nextTheme) => {
+        updateColor(nextTheme);
+        requestDraw();
+      };
+      updateColor(themeRef.current);
+      if (!resizeObserver) resize();
       requestDraw();
+
+      teardown = () => {
+        rendererRef.current = null;
+        if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
+        resizeObserver?.disconnect();
+        intersectionObserver?.disconnect();
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('resize', onResize);
+        document.documentElement.removeEventListener('mouseleave', onPointerLeave);
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        if (typeof reducedMotion.removeEventListener === 'function') {
+          reducedMotion.removeEventListener('change', onMotionChange);
+        } else {
+          reducedMotion.removeListener?.(onMotionChange);
+        }
+        gl.deleteBuffer(positionBuffer);
+        gl.deleteProgram(program);
+      };
     };
-    resize();
+
+    // Defer WebGL2 context creation and shader compilation until after first
+    // paint so initial hydration stays responsive.
+    const initFrame = window.requestAnimationFrame(() => {
+      initTimer = window.setTimeout(init, 0);
+    });
 
     return () => {
-      rendererRef.current = null;
-      if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
-      resizeObserver?.disconnect();
-      intersectionObserver?.disconnect();
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('resize', onResize);
-      document.documentElement.removeEventListener('mouseleave', onPointerLeave);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      if (typeof reducedMotion.removeEventListener === 'function') {
-        reducedMotion.removeEventListener('change', onMotionChange);
-      } else {
-        reducedMotion.removeListener?.(onMotionChange);
-      }
-      gl.deleteBuffer(positionBuffer);
-      gl.deleteProgram(program);
+      cancelled = true;
+      window.cancelAnimationFrame(initFrame);
+      if (initTimer !== null) window.clearTimeout(initTimer);
+      teardown?.();
     };
   }, []);
 
   // Theme changes only update uniforms; retain the compiled shaders and buffer.
   useEffect(() => {
+    themeRef.current = theme;
     rendererRef.current?.(theme);
   }, [theme]);
 
