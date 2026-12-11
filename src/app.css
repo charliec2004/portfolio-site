@@ -111,7 +111,21 @@ body {
   color: var(--ink);
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 260ms ease, color 260ms ease;
+}
+
+/* Theme switches crossfade the whole page at once (see useTheme), so no
+   element runs its own color transition on a different clock. */
+.is-theme-switching,
+.is-theme-switching *,
+.is-theme-switching *::before,
+.is-theme-switching *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(.4, 0, .2, 1);
 }
 
 button,
@@ -393,13 +407,16 @@ a {
   letter-spacing: -0.035em;
 }
 
-.project h3 a {
+.project h3 a,
+.more-work h4 a {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.14em;
 }
 
 .project h3 a:hover,
-.project h3 a:focus-visible {
+.project h3 a:focus-visible,
+.more-work h4 a:hover,
+.more-work h4 a:focus-visible {
   text-decoration-line: underline;
 }
 
@@ -430,16 +447,30 @@ a {
   transform: translateY(0.08em);
 }
 
-/* Retired projects stay visible but step back until someone looks closer. */
+/* Retired projects stay visible but step back until someone looks closer.
+   A paper veil at 45% renders exactly like 55% opacity over the page. */
 .project--retired .visual {
-  opacity: 0.55;
   filter: grayscale(1);
+}
+
+.project--retired .project__visual-link {
+  position: relative;
+}
+
+.project--retired .project__visual-link::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: var(--paper);
+  opacity: 0.45;
+  pointer-events: none;
   transition: opacity 240ms ease;
 }
 
-.project--retired .project__visual-link:hover .visual,
-.project--retired .project__visual-link:focus-visible .visual {
-  opacity: 1;
+.project--retired .project__visual-link:hover::after,
+.project--retired:has(:focus-visible) .project__visual-link::after {
+  opacity: 0;
 }
 
 .project__outcome {
@@ -562,7 +593,7 @@ a:hover > .external-arrow {
 
 .hub__caption {
   margin: 0;
-  color: color-mix(in srgb, var(--inverse) 55%, transparent);
+  color: color-mix(in srgb, var(--inverse) 60%, transparent);
   text-align: center;
 }
 
@@ -1295,6 +1326,9 @@ a:hover > .external-arrow {
 /* Simple project and contact layout */
 button { cursor: pointer; }
 section[id] { scroll-margin-top: 28px; }
+/* Land Me flush with the viewport so the end of Work stays out of view. */
+section.about { scroll-margin-top: 0; }
+#main-content:focus { outline: none; }
 .skip-link { position: absolute; top: -80px; left: 20px; z-index: 100; padding: 12px; background: var(--ink); color: var(--paper); }
 .skip-link:focus { top: 12px; }
 .project__visual-link { display: block; align-self: center; }
@@ -1316,7 +1350,7 @@ section[id] { scroll-margin-top: 28px; }
 }
 
 .visual { min-height: 300px; }
-.project__visual-link:focus-visible .thread__msg--later { opacity: 1; transform: none; }
+.project:has(:focus-visible) .thread__msg--later { opacity: 1; transform: none; }
 @media (max-width: 720px) { .visual { min-height: 260px; } }
 @media (hover: hover) and (pointer: fine) {
   html[data-custom-cursor] *, html[data-custom-cursor] *::before, html[data-custom-cursor] *::after { cursor: none !important; }

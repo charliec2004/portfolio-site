@@ -4,9 +4,12 @@ import Home from './pages/Home';
 import BlogIndex from './pages/BlogIndex';
 import BlogPost from './pages/BlogPost';
 import { resolveRoute } from './lib/routes';
+import useRoute from './hooks/useRoute';
 import useTheme from './hooks/useTheme';
+import { preloadContributionGraph } from './components/ContributionIsland';
 
-function App({ path = '/' }) {
+function App({ path: initialPath = '/' }) {
+  const path = useRoute(initialPath);
   const route = resolveRoute(path);
   const onHome = route.page === 'home';
   const inBlog = route.page === 'blog' || route.page === 'post';
@@ -18,6 +21,18 @@ function App({ path = '/' }) {
   useEffect(() => {
     document.title = route.title;
   }, [route.title]);
+
+  // A visit that starts on the blog fetches the homepage graph while idle, so
+  // the switch to Work, Me or Contact needs nothing from the network.
+  useEffect(() => {
+    if (resolveRoute(initialPath).page === 'home') return undefined;
+    if ('requestIdleCallback' in window) {
+      const handle = window.requestIdleCallback(() => preloadContributionGraph());
+      return () => window.cancelIdleCallback(handle);
+    }
+    const timer = window.setTimeout(() => preloadContributionGraph(), 1);
+    return () => window.clearTimeout(timer);
+  }, [initialPath]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -52,7 +67,7 @@ function App({ path = '/' }) {
       <Cursor />
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
-        <a className="wordmark" href="/">Charles Conner</a>
+        <a className="wordmark" href="/">Charlie Conner</a>
 
         <button
           ref={menuToggle}
@@ -89,7 +104,7 @@ function App({ path = '/' }) {
         </button>
       </header>
 
-      <main id="main-content" inert={menuOpen}>
+      <main id="main-content" tabIndex={-1} inert={menuOpen}>
         {route.page === 'blog' && <BlogIndex />}
         {route.page === 'post' && <BlogPost post={route.post} />}
         {onHome && <Home theme={theme} />}

@@ -4,7 +4,7 @@ canonical: https://charlieconner.com/
 content_signal: ai-train=no, search=yes, ai-input=yes
 ---
 
-# Charles Conner
+# Charlie Conner
 
 Based in the Bay Area. Building useful software.
 

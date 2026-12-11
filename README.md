@@ -78,6 +78,7 @@ pnpm run deploy:cloudflare       # Build and deploy with Wrangler
 ```text
 src/
 ├── App.jsx                     # Header, navigation, and page routing
+├── hooks/useRoute.js           # Switches pages in place, without reloads
 ├── app.css                     # Theme tokens and all styles
 ├── pages/                      # Home, blog index, and blog post pages
 ├── posts/                      # Blog posts (MDX); posts/demo holds samples

@@ -15,7 +15,7 @@ export default function Home({ theme }) {
       <section className="hero section-shell" aria-labelledby="hero-title">
         <PointWaveField theme={theme} />
         <h1 id="hero-title">
-          Charles Conner
+          Charlie Conner
         </h1>
         <div className="hero__bottom">
           <p>
@@ -43,7 +43,8 @@ export default function Home({ theme }) {
                   {project.description}
                 </p>
               </div>
-              <a className="project__visual-link" href={project.url} target="_blank" rel="noreferrer" aria-label={`Explore ${project.name}`}>
+              {/* The title links to the same place; this larger target stays out of the tab order and accessibility tree. */}
+              <a className="project__visual-link" href={project.url} target="_blank" rel="noreferrer" tabIndex={-1} aria-hidden="true">
                 <ProjectVisual kind={project.visual} />
               </a>
             </article>
