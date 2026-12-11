@@ -375,7 +375,13 @@ export default function PointWaveField({ theme }) {
 
       rendererRef.current = (nextTheme) => {
         updateColor(nextTheme);
-        requestDraw();
+        // Paint the new colors now, in the same frame as the rest of the page,
+        // so a theme crossfade never shows the canvas a frame behind.
+        if (animationFrame !== null) {
+          window.cancelAnimationFrame(animationFrame);
+          animationFrame = null;
+        }
+        if (isIntersecting && isDocumentVisible) draw();
       };
       updateColor(themeRef.current);
       if (!resizeObserver) resize();

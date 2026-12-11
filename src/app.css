@@ -111,7 +111,21 @@ body {
   color: var(--ink);
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 260ms ease, color 260ms ease;
+}
+
+/* Theme switches crossfade the whole page at once (see useTheme), so no
+   element runs its own color transition on a different clock. */
+.is-theme-switching,
+.is-theme-switching *,
+.is-theme-switching *::before,
+.is-theme-switching *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(.4, 0, .2, 1);
 }
 
 button,
