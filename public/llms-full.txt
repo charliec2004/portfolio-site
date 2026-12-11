@@ -57,6 +57,12 @@ Predicting tennis outcomes from player stats and surface-specific Elo ratings.
 
 I’m currently building [Harbor](https://tryharbor.dev).
 
+## Blog
+
+No posts yet.
+
+- URL: https://charlieconner.com/blog
+
 ## Contact
 
 - Email: [charlieconner04@gmail.com](mailto:charlieconner04@gmail.com)

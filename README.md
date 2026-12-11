@@ -31,6 +31,32 @@ pnpm install
 pnpm run dev
 ```
 
+## Blog
+
+Posts live at `/blog`. Each post is one MDX file in `src/posts/`; the file name
+becomes the URL (`src/posts/my-post.mdx` → `/blog/my-post`). Start the file with
+its metadata, then write Markdown:
+
+```mdx
+export const meta = {
+  title: 'Post title',
+  description: 'One sentence for search results and link previews.',
+  date: '2026-12-10',
+}
+
+Markdown text, `code`, tables, and footnotes[^1] all work.
+
+[^1]: Like this.
+```
+
+Posts can also use `<Callout>`, `<PullQuote cite="Name">`, and
+`<Figure src alt width height caption>` (or `<Figure caption>` around a custom
+diagram) without importing them. The build prerenders `/blog` and every post to
+its own HTML page and adds them to the sitemap. With no posts, `/blog` says so.
+
+Sample posts in `src/posts/demo/` use every element. They stay out of the dev
+server and builds unless you run `BLOG_DEMO=1 pnpm run dev`.
+
 ## Check and build
 
 ```bash
@@ -51,8 +77,12 @@ pnpm run deploy:cloudflare       # Build and deploy with Wrangler
 
 ```text
 src/
-├── App.jsx                     # Page layout and copy
+├── App.jsx                     # Header, navigation, and page routing
 ├── app.css                     # Theme tokens and all styles
+├── pages/                      # Home, blog index, and blog post pages
+├── posts/                      # Blog posts (MDX); posts/demo holds samples
+├── blog/posts.js               # Loads, validates, and sorts posts
+├── components/blog/            # Post elements: code, callout, figure, pull quote
 ├── components/
 │   ├── Cursor.jsx              # Animated custom pointer
 │   ├── ExternalLink.jsx        # New-tab link with outward arrow

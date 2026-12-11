@@ -3,8 +3,9 @@ import App from './App';
 import './app.css';
 
 const root = document.getElementById('root');
+const app = <App path={window.location.pathname} />;
 if (root.hasChildNodes()) {
-  hydrateRoot(root, <App />);
+  hydrateRoot(root, app);
 } else {
-  createRoot(root).render(<App />);
+  createRoot(root).render(app);
 }
