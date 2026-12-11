@@ -397,6 +397,9 @@ export default function PointWaveField({ theme }) {
         }
         gl.deleteBuffer(positionBuffer);
         gl.deleteProgram(program);
+        // Leaving the homepage drops the canvas; free its GPU context now so
+        // repeated page switches never pile up contexts awaiting collection.
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
       };
     };
 

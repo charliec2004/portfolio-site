@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { ROUTE_CHANGE_EVENT } from '../hooks/useRoute';
 
 const INTERACTIVE_SELECTOR = 'a, button, summary, [role="button"]';
 const NON_TEXT_SELECTOR =
@@ -188,6 +189,8 @@ export default function Cursor() {
     window.addEventListener('pointerup', release, { passive: true });
     window.addEventListener('pointercancel', release, { passive: true });
     window.addEventListener('scroll', scheduleRender, { passive: true });
+    // A page swap changes what sits under a still pointer.
+    window.addEventListener(ROUTE_CHANGE_EVENT, scheduleRender);
     window.addEventListener('blur', hide);
     document.documentElement.addEventListener('mouseleave', hide);
 
@@ -199,6 +202,7 @@ export default function Cursor() {
       window.removeEventListener('pointerup', release);
       window.removeEventListener('pointercancel', release);
       window.removeEventListener('scroll', scheduleRender);
+      window.removeEventListener(ROUTE_CHANGE_EVENT, scheduleRender);
       window.removeEventListener('blur', hide);
       document.documentElement.removeEventListener('mouseleave', hide);
     };
